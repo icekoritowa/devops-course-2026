@@ -170,3 +170,24 @@ location /app/ {
 Docker-публикация порта обходит обычные входящие правила UFW; используется привязка к loopback.
 При остановке app Nginx отвечает 502; диагностика: журнал Nginx, compose ps/logs, curl backend.
 Снимок итогового состояния: 05-docker-compose.
+
+
+## 10. Ansible (практики 10–11)
+
+Управляющий узел: macOS ARM64; управляемый: Ubuntu Server 24.04 ARM64, 192.168.56.101:22. Проект: `ansible/`.
+
+Bootstrap: student по предварительно установленному открытому ключу; prod: devops по `~/.ssh/devops_vm`, sudo без пароля. Закрытый ключ хранится только на управляющем узле.
+
+Роли: base — пакеты и официальный Docker; ssh — пользователь, ключ, sudo, hardening и UFW; nginx — reverse proxy; app — pull по SHA, контейнер и health-check. Репозиторий Docker выбирается по архитектуре VM.
+
+Образ: `ghcr.io/icekoritowa/devops-ci-app:4fe68b8f40329658e7b106b760cd4a25d12a321c`. Пакет публичный, чтение без авторизации. SHA фиксирует проверенную версию; latest может изменяться. Контейнер 5000 опубликован только на 127.0.0.1:5000; Nginx принимает HTTP:80; health: `http://192.168.56.101/health`.
+
+```sh
+cd ~/devops-course-2026/ansible
+source ~/devops-tools/ansible-venv/bin/activate
+ansible-playbook -i inventory/bootstrap.ini site.yml
+ansible-playbook site.yml
+ansible-playbook verify.yml
+```
+
+Повторный запуск: changed=0, failed=0. Drift удалением контейнера и заменой порта Nginx восстановлен site.yml. Несуществующий тег останавливает pull до изменения рабочего контейнера. Аудит verify.yml дважды дал changed=0 и обнаружил остановленный контейнер.
