@@ -1,0 +1,6 @@
+---
+app_image: "ghcr.io/icekoritowa/devops-ci-app"
+app_tag: "4fe68b8f40329658e7b106b760cd4a25d12a321c"
+app_container_name: "devops-ci-app"
+app_host_port: 5000
+app_internal_port: 5000
